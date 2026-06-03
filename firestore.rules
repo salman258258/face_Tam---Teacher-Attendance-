@@ -1,0 +1,168 @@
+// Firestore Security Rules for Face Recognition System
+// Deploy these rules to your Firebase project
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===== USERS COLLECTION =====
+    // Rules for user profiles
+    match /users/{uid} {
+      // Allow users to read their own profile
+      allow read: if request.auth.uid == uid;
+      
+      // Allow users to update their own profile
+      allow update: if request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['created_at', 'uid']);
+      
+      // Allow authenticated admin to read all users
+      allow read: if request.auth.token.admin == true;
+      
+      // Allow admin to update users
+      allow update: if request.auth.token.admin == true;
+      
+      // Allow admin to delete users
+      allow delete: if request.auth.token.admin == true;
+      
+      // Deny all other access
+      allow read, write: if false;
+    }
+    
+    // ===== FACE_EMBEDDINGS COLLECTION =====
+    // Rules for face embedding vectors (sensitive data)
+    match /face_embeddings/{uid} {
+      // Users can only read/write their own embeddings
+      allow read, write: if request.auth.uid == uid;
+      
+      // Admin can read all embeddings for management
+      allow read: if request.auth.token.admin == true;
+      
+      // Admin can delete embeddings (for re-registration)
+      allow delete: if request.auth.token.admin == true;
+      
+      // Deny all other access
+      allow read, write: if false;
+    }
+    
+    // ===== PRESENSI COLLECTION =====
+    // Rules for attendance records
+    match /presensi/{documentId} {
+      // Allow users to read their own attendance records
+      allow read: if resource.data.uid == request.auth.uid;
+      
+      // Allow creating attendance record if uid matches authenticated user
+      allow create: if request.auth.uid == request.resource.data.uid
+        && request.resource.data.uid != null
+        && request.resource.data.nip != null
+        && request.resource.data.nama != null
+        && request.resource.data.tanggal != null
+        && request.resource.data.jam != null
+        && request.resource.data.status != null
+        && request.resource.data.lokasi != null
+        && request.resource.data.similarityScore >= 0
+        && request.resource.data.similarityScore <= 1;
+      
+      // Allow admin to read all attendance records
+      allow read: if request.auth.token.admin == true;
+      
+      // Allow admin to view and delete records
+      allow update, delete: if request.auth.token.admin == true;
+      
+      // Deny all other access
+      allow read, write: if false;
+    }
+    
+    // ===== DEFAULT DENY =====
+    // Deny access to all other collections/documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+/*
+EXPLANATION OF RULES:
+
+1. USERS Collection
+   - Users can read and update their own profile (except created_at and uid)
+   - Admins can read, update, and delete any user
+   - Others cannot access
+
+2. FACE_EMBEDDINGS Collection
+   - Users can read/write only their own embeddings
+   - Admins can read embeddings for monitoring
+   - Embeddings are sensitive - restricted access
+   
+3. PRESENSI Collection
+   - Users can read their own attendance records
+   - Users can create records only for themselves with valid data
+   - Admins have full read/update/delete access
+   - Prevents users from marking others' attendance
+
+4. Data Validation
+   - Ensures required fields are present
+   - Validates similarity score is between 0-1
+   - Validates uid matches authenticated user (for security)
+
+DEPLOYMENT STEPS:
+
+1. Go to Firebase Console
+2. Select your project
+3. Go to Firestore Database → Rules
+4. Copy these rules into the editor
+5. Click "Publish"
+
+CUSTOM CLAIMS FOR ADMIN:
+
+To set a user as admin, run this in Cloud Functions or Firebase CLI:
+
+  admin.auth().setCustomUserClaims(uid, {admin: true})
+
+Or use Firebase CLI:
+
+  firebase firestore:delete --all
+  (then set custom claims via Cloud Function)
+
+TESTING RULES:
+
+Firebase provides a Rules Testing Interface:
+1. Click "Rules" tab
+2. Click "Test"
+3. Select collection (users, face_embeddings, presensi)
+4. Test different read/write scenarios
+5. Verify rules work as expected
+
+ENVIRONMENT-SPECIFIC RULES:
+
+For DEVELOPMENT (more permissive):
+```
+allow read, write: if request.time < timestamp.date(2026, 1, 31);
+```
+
+For PRODUCTION (more restrictive):
+```
+allow read, write: if request.auth != null 
+  && request.auth.token.email_verified == true;
+```
+
+MONITORING:
+
+1. Check Firebase Audit Logs for denied access
+2. Monitor Firestore usage in Cloud Console
+3. Set up alerts for unusual activity
+4. Review security rules monthly
+
+BACKUP:
+
+Keep a backup of your rules in version control:
+```bash
+firebase firestore:get-rules > firestore.rules
+```
+
+Restore from backup:
+```bash
+firebase firestore:set-rules firestore.rules
+```
+*/

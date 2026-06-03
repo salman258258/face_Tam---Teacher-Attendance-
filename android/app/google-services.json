@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "494472332673",
+    "project_id": "presensitamtama1",
+    "storage_bucket": "presensitamtama1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:494472332673:android:22f95c0af92cd863fa1480",
+        "android_client_info": {
+          "package_name": "com.example.face_tam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARfoRwoq84Bmx9s8xN1d33qrVHxdJGE40"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:494472332673:android:1477776b88747198fa1480",
+        "android_client_info": {
+          "package_name": "com.example.facetam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARfoRwoq84Bmx9s8xN1d33qrVHxdJGE40"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:494472332673:android:4e31e7c8a4f962a0fa1480",
+        "android_client_info": {
+          "package_name": "com.salman.face_tam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARfoRwoq84Bmx9s8xN1d33qrVHxdJGE40"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
